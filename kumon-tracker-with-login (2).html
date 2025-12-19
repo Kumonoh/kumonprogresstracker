@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kumon Progress Tracker</title>
+  <!-- 
+    COPYRIGHT © 2024. All Rights Reserved.
+    This application is protected by copyright.
+    Unauthorized copying, distribution, or modification is prohibited.
+  -->
+  <style>
+    :root {
+      --indigo: #4f46e5;
+      --violet: #8b5cf6;
+      --sky: #0ea5e9;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      background: 
+        radial-gradient(900px 500px at 0% 0%, #e0f2fe 0%, transparent 70%),
+        radial-gradient(900px 500px at 100% 0%, #ede9fe 0%, transparent 70%),
+        linear-gradient(180deg, #fff, #f1f5f9);
+      min-height: 100vh;
+    }
+    
+    .hero {
+      padding: 40px 20px 20px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa 55%, #34d399);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+    }
+    
+    .hero .subtitle {
+      font-size: clamp(16px, 3vw, 22px);
+      opacity: 0.95;
+      margin-bottom: 15px;
+    }
+    
+    .badges {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: -30px auto 40px;
+      padding: 0 20px;
+    }
+    
+    .grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    
+    @media (max-width: 968px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    
+    .card-title {
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #1e293b;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    
+    button {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      width: 100%;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+    }
+    
+    .btn-secondary {
+      background: #f8fafc;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .help-text {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    
+    .message {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    
+    .message.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    
+    .message.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    
+    .message.info {
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #dbeafe;
+    }
+    
+    .results-card {
+      display: none;
+    }
+    
+    .snapshot {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .progress-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    
+    .progress-table th,
+    .progress-table td {
+      border: 1px solid #e5e7eb;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+    
+    .progress-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #374151;
+    }
+    
+    .progress-table tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+    
+    .awards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .award-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    
+    .award-info {
+      flex: 1;
+    }
+    
+    .award-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .award-badge.bronze { background: #fdf2e9; color: #a16207; }
+    .award-badge.silver { background: #f1f5f9; color: #475569; }
+    .award-badge.gold { background: #fef9c3; color: #92400e; }
+    .award-badge.platinum { background: #ecfeff; color: #0e7490; }
+    
+    .award-target {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    
+    .award-detail {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .status-badge.achieved {
+      background: #dcfce7;
+      color: #166534;
+    }
+    
+    .status-badge.not-yet {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    
+    .section-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #1e293b;
+    }
+    
+    .period-info {
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    
+    @media (max-width: 640px) {
+      .form-row, .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+      
+      .awards-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hero {
+        padding: 30px 15px 15px;
+      }
+      
+      .container {
+        padding: 0 15px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+    }
+    
+    /* Print styles for 4x6 index cards */
+    @media print {
+      @page {
+        size: 6in 4in;
+        margin: 0.15in;
+      }
+      
+      body {
+        background: white;
+        margin: 0;
+        padding: 0;
+      }
+      
+      .hero, .container, .card, button, .form-group, .form-row, .form-row-3, .message {
+        display: none !important;
+      }
+      
+      .print-card {
+        display: block !important;
+        width: 100%;
+        height: 100%;
+        font-size: 8pt;
+        line-height: 1.2;
+        color: #000;
+        background: white;
+        position: relative;
+        padding: 8px;
+      }
+      
+      
+      .print-card h2 {
+        font-size: 13pt;
+        margin: 0 0 6px 0;
+        color: #000;
+        border-bottom: 2px solid #000;
+        padding-bottom: 3px;
+      }
+      
+      .print-card h3 {
+        font-size: 10pt;
+        margin: 8px 0 4px 0;
+        color: #000;
+      }
+      
+      .print-card .print-section {
+        margin-bottom: 6px;
+      }
+      
+      .print-card .print-info {
+        font-size: 7.5pt;
+        line-height: 1.3;
+      }
+      
+      .print-card table {
+        width: 70%;
+        margin-left: 0;
+        margin-right: auto;
+        border-collapse: collapse;
+        font-size: 9pt;
+        margin-top: 4px;
+        margin-bottom: 8px;
+      }
+      
+      .print-card table th,
+      .print-card table td {
+        border: 2px solid #000;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      
+      .print-card table th {
+        background: #fff;
+        font-weight: bold;
+        font-size: 10pt;
+      }
+      
+      .print-card .awards-compact {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        font-size: 11pt;
+        margin-top: 8px;
+      }
+      
+      .print-card .award-item {
+        padding: 8px 4px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: #fff;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        line-height: 1.3;
+      }
+      
+      .print-card .award-item strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 12pt;
+        line-height: 1.1;
+        font-weight: bold;
+      }
+      
+      .print-card .award-item br {
+        line-height: 1.3;
+      }
+      
+      .print-card .period-info {
+        font-size: 7pt;
+        margin-bottom: 6px;
+        line-height: 1.2;
+      }
+    }
+    
+    .print-card {
+      display: none;
+    }
+    
+    /* Login Page Styles */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+    
+    .login-container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    
+    .login-container h1 {
+      margin: 0 0 10px 0;
+      color: #1e293b;
+      font-size: 28px;
+    }
+    
+    .login-container p {
+      margin: 0 0 30px 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+    
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .login-input {
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    
+    .login-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .login-btn {
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .login-btn:active {
+      transform: translateY(0);
+    }
+    
+    .login-error {
+      background: #fee;
+      color: #c33;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .logout-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      transition: all 0.2s;
+    }
+    
+    .logout-btn:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+    }
+    
+    .app-content {
+      display: none;
+    }
+    
+    .app-content.logged-in {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-container">
+      <h1>🎓 Kumon Progress Tracker</h1>
+      <p>Please login to continue</p>
+      <div class="login-error" id="loginError">Invalid username or password</div>
+      <form class="login-form" id="loginForm" onsubmit="return handleLogin(event)">
+        <input 
+          type="text" 
+          class="login-input" 
+          id="username" 
+          placeholder="Username" 
+          required 
+          autocomplete="username"
+        >
+        <input 
+          type="password" 
+          class="login-input" 
+          id="password" 
+          placeholder="Password" 
+          required 
+          autocomplete="current-password"
+        >
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Logout Button (hidden until logged in) -->
+  <button class="logout-btn" id="logoutBtn" style="display: none;" onclick="handleLogout()">
+    🚪 Logout
+  </button>
+  
+  <!-- Main App Content (hidden until logged in) -->
+  <div class="app-content" id="appContent">
+  
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // AUTHENTICATION SYSTEM
+    // ═══════════════════════════════════════════════════════════════════
+    
+    // 📝 TO ADD MORE USERS: Simply add more lines below following the same format
+    // Format: { username: 'your-username', password: 'your-password' }
+    
+    const AUTHORIZED_USERS = [
+      { username: 'kumonoh', password: '$Kumonoh1' },
+      // Add more users below (remove the // to activate):
+      // { username: 'teacher2', password: 'password2' },
+      // { username: 'admin', password: 'admin123' },
+      // { username: 'staff1', password: 'staff2024' },
+    ];
+    
+    // ═══════════════════════════════════════════════════════════════════
+    // DO NOT EDIT BELOW THIS LINE UNLESS YOU KNOW WHAT YOU'RE DOING
+    // ═══════════════════════════════════════════════════════════════════
+    
+    // Check if already logged in (on page load)
+    window.addEventListener('DOMContentLoaded', function() {
+      const isLoggedIn = sessionStorage.getItem('kumonLoggedIn');
+      if (isLoggedIn === 'true') {
+        showApp();
+      }
+    });
+    
+    // Handle login
+    function handleLogin(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('loginError');
+      
+      // Check credentials
+      const validUser = AUTHORIZED_USERS.find(
+        user => user.username === username && user.password === password
+      );
+      
+      if (validUser) {
+        // Login successful
+        sessionStorage.setItem('kumonLoggedIn', 'true');
+        sessionStorage.setItem('kumonUsername', username);
+        errorDiv.style.display = 'none';
+        showApp();
+      } else {
+        // Login failed
+        errorDiv.style.display = 'block';
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+      }
+      
+      return false;
+    }
+    
+    // Show main app
+    function showApp() {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('appContent').classList.add('logged-in');
+      document.getElementById('logoutBtn').style.display = 'block';
+    }
+    
+    // Handle logout
+    function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.removeItem('kumonLoggedIn');
+        sessionStorage.removeItem('kumonUsername');
+        location.reload();
+      }
+    }
+  </script>
+  
+  <script>
+    // COPYRIGHT PROTECTION - All Rights Reserved
+    (function() {
+      'use strict';
+      
+      // Disable right-click
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+      }, false);
+      
+      // Disable key combinations
+      document.addEventListener('keydown', function(e) {
+        // F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+S
+        if (e.keyCode === 123 || 
+            (e.ctrlKey && e.shiftKey && e.keyCode === 73) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode === 74) ||
+            (e.ctrlKey && e.keyCode === 85) ||
+            (e.ctrlKey && e.keyCode === 83)) {
+          e.preventDefault();
+          return false;
+        }
+      }, false);
+      
+      // Disable text selection for scripts only
+      document.addEventListener('selectstart', function(e) {
+        if (e.target.tagName === 'SCRIPT') {
+          e.preventDefault();
+        }
+      }, false);
+      
+    })();
+  </script>
+  <div class="hero">
+    <h1>🏆 Kumon Progress Tracker</h1>
+    <div class="subtitle">📈 3-Month goals • 🏅 Awards tracking • 📊 Progress planning</div>
+    <div class="badges">
+      <span class="badge">200 pages per level</span>
+      <span class="badge">Accurate date calculations</span>
+      <span class="badge">Grade-specific awards</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      <!-- Input Form -->
+      <div class="card">
+        <h2 class="card-title">🧑‍🎓 Student Information</h2>
+        
+        <div class="form-group">
+          <label for="name">Student Name</label>
+          <input type="text" id="name" placeholder="Enter student name">
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <select id="subject">
+              <option value="Math">Math</option>
+              <option value="Reading">Reading</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="grade">Grade</label>
+            <select id="grade">
+              <option value="PK3">PK3</option>
+              <option value="PK2">PK2</option>
+              <option value="PK1">PK1</option>
+              <option value="K">K</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="daysPerWeek">Days per Week</label>
+            <select id="daysPerWeek">
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5" selected>5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="currentLevel">Current Level</label>
+            <select id="currentLevel">
+              <option value="6A">6A</option>
+              <option value="5A">5A</option>
+              <option value="4A">4A</option>
+              <option value="3A">3A</option>
+              <option value="2A">2A</option>
+              <option value="A" selected>A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+              <option value="F">F</option>
+              <option value="G">G</option>
+              <option value="H">H</option>
+              <option value="I">I</option>
+              <option value="J">J</option>
+              <option value="K">K</option>
+              <option value="L">L</option>
+              <option value="M">M</option>
+              <option value="N">N</option>
+              <option value="O">O</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="currentPage">Starting Page</label>
+            <input type="number" id="currentPage" min="1" max="200" value="1">
+            <div class="help-text">1-200 pages per level</div>
+          </div>
+          <div class="form-group">
+            <label for="repeats">Repeats per Level</label>
+            <input type="number" id="repeats" min="1" max="5" step="0.1" value="1">
+            <div class="help-text">e.g., 1, 1.4, 2, etc.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pagesPerDay">Daily Pattern (pages per study day)</label>
+          <select id="pagesPerDay">
+            <option value="10" selected>10 pages</option>
+            <option value="5-5">5-5 (avg: 5 pages)</option>
+            <option value="4-3-3">4-3-3 (avg: 3.3 pages)</option>
+            <option value="3-2-3-2">3-2-3-2 (avg: 2.5 pages)</option>
+            <option value="2-2-2-2-2">2-2-2-2-2 (avg: 2 pages)</option>
+          </select>
+          <div class="help-text">Pattern represents pages completed per study day</div>
+        </div>
+
+        <div class="form-group">
+          <label for="period">Assessment Period</label>
+          <select id="period">
+            <option value="">Auto (by current date)</option>
+            <option value="august">End of August</option>
+            <option value="november">End of November</option>
+            <option value="february">End of February</option>
+            <option value="may">End of May</option>
+          </select>
+          <div class="help-text">Awards period - auto-detects based on current date</div>
+        </div>
+
+        <div class="form-row">
+          <button type="button" class="btn-primary" onclick="calculate()">
+            🎯 Calculate Progress
+          </button>
+          <button type="button" class="btn-secondary" onclick="resetForm()">
+            🔄 Reset Form
+          </button>
+        </div>
+
+        <div id="message"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="card results-card" id="resultsCard">
+        <h2 class="card-title">📊 Progress Plan</h2>
+        
+        <div id="snapshot" class="snapshot"></div>
+        
+        <div class="section-title">📅 3-Month Goals</div>
+        <table class="progress-table" id="progressTable">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Expected Level & Page</th>
+            </tr>
+          </thead>
+          <tbody id="progressTableBody"></tbody>
+        </table>
+        
+        <div class="section-title">🏆 Award Targets</div>
+        <div id="periodInfo" class="period-info"></div>
+        <div id="awardsGrid" class="awards-grid"></div>
+        
+        <button type="button" class="btn-primary" onclick="printIndexCard()" style="margin-top: 20px;">
+          🖨️ Print Index Card
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden print card (4x6 index card format) -->
+  <div class="print-card" id="printCard">
+    
+    <h2 id="printName">Student Progress Card</h2>
+    <div class="print-section">
+      <div class="print-info" id="printBasicInfo"></div>
+    </div>
+    <h3>3-Month Goals</h3>
+    <table id="printGoalsTable">
+      <thead>
+        <tr><th>Month</th><th>Goal</th><th>Actual</th></tr>
+      </thead>
+      <tbody id="printGoalsBody"></tbody>
+    </table>
+    <h3>Award Targets (<span id="printPeriod"></span>)</h3>
+    <div class="awards-compact" id="printAwards"></div>
+  </div>
+
+  <script>
+    // Constants
+    const PAGES_PER_LEVEL = 200;
+    const MATH_LEVELS = ['6A','5A','4A','3A','2A','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O'];
+    const READING_LEVELS = ['5A','4A','3A','2A','AI','AII','BI','BII','CI','CII','DI','DII','EI','EII','FI','FII','GI','GII','HI','HII','II','III','J','K','L'];
+
+    // Award targets - Math
+    const MATH_TARGETS = {
+      august: {
+        'PK3': { bronze: '5A 200', silver: '4A 100', gold: '3A 200', platinum: '2A 200' },
+        'PK2': { bronze: '4A 200', silver: '3A 100', gold: '2A 200', platinum: 'A 200' },
+        'PK1': { bronze: '3A 200', silver: '2A 100', gold: 'A 200', platinum: 'B 200' },
+        'K':   { bronze: '2A 200', silver: 'A 100',  gold: 'B 200', platinum: 'C 200' },
+        '1':   { bronze: 'A 200',  silver: 'B 100',  gold: 'C 200', platinum: 'D 200' },
+        '2':   { bronze: 'B 200',  silver: 'C 100',  gold: 'D 200', platinum: 'E 200' },
+        '3':   { bronze: 'C 200',  silver: 'D 100',  gold: 'E 200', platinum: 'F 200' },
+        '4':   { bronze: 'D 200',  silver: 'E 100',  gold: 'F 200', platinum: 'G 200' },
+        '5':   { bronze: 'E 200',  silver: 'F 100',  gold: 'G 200', platinum: 'H 200' },
+        '6':   { bronze: 'F 200',  silver: 'G 100',  gold: 'H 200', platinum: 'I 200' },
+        '7':   { bronze: 'G 200',  silver: 'H 100',  gold: 'I 200', platinum: 'J 200' },
+        '8':   { bronze: 'H 200',  silver: 'I 100',  gold: 'J 200', platinum: 'K 200' },
+        '9':   { bronze: 'I 200',  silver: 'J 100',  gold: 'K 200', platinum: 'L 200' },
+        '10':  { bronze: 'K 200',  silver: 'L 100',  gold: 'M 200', platinum: 'N 200' },
+        '11':  { bronze: 'M 200',  silver: 'N 100',  gold: 'O 200', platinum: null },
+        '12':  { bronze: 'O 200',  silver: null,     gold: null,    platinum: null }
+      },
+      november: {
+        'PK3': { bronze: '5A 50', silver: '5A 150', gold: '3A 50', platinum: '2A 50' },
+        'PK2': { bronze: '4A 50', silver: '4A 150', gold: '2A 50', platinum: 'A 50' },
+        'PK1': { bronze: '3A 50', silver: '3A 150', gold: 'A 50', platinum: 'B 50' },
+        'K':   { bronze: '2A 50', silver: '2A 150', gold: 'B 50', platinum: 'C 50' },
+        '1':   { bronze: 'A 50',  silver: 'A 150',  gold: 'C 50', platinum: 'D 50' },
+        '2':   { bronze: 'B 50',  silver: 'B 150',  gold: 'D 50', platinum: 'E 50' },
+        '3':   { bronze: 'C 50',  silver: 'C 150',  gold: 'E 50', platinum: 'F 50' },
+        '4':   { bronze: 'D 50',  silver: 'D 150',  gold: 'F 50', platinum: 'G 50' },
+        '5':   { bronze: 'E 50',  silver: 'E 150',  gold: 'G 50', platinum: 'H 50' },
+        '6':   { bronze: 'F 50',  silver: 'F 150',  gold: 'H 50', platinum: 'I 50' },
+        '7':   { bronze: 'G 50',  silver: 'G 150',  gold: 'I 50', platinum: 'J 50' },
+        '8':   { bronze: 'H 50',  silver: 'H 150',  gold: 'J 50', platinum: 'K 50' },
+        '9':   { bronze: 'I 50',  silver: 'I 150',  gold: 'K 50', platinum: 'L 50' },
+        '10':  { bronze: 'J 100', silver: 'J 200',  gold: 'L 100', platinum: 'M 100' },
+        '11':  { bronze: 'L 100', silver: 'L 200',  gold: 'N 100', platinum: 'O 100' },
+        '12':  { bronze: 'N 100', silver: 'N 200',  gold: null,     platinum: null }
+      },
+      february: {
+        'PK3': { bronze: '5A 100', silver: '5A 200', gold: '3A 100', platinum: '2A 100' },
+        'PK2': { bronze: '4A 100', silver: '4A 200', gold: '2A 100', platinum: 'A 100' },
+        'PK1': { bronze: '3A 100', silver: '3A 200', gold: 'A 100', platinum: 'B 100' },
+        'K':   { bronze: '2A 100', silver: '2A 200', gold: 'B 100', platinum: 'C 100' },
+        '1':   { bronze: 'A 100',  silver: 'A 200',  gold: 'C 100', platinum: 'D 100' },
+        '2':   { bronze: 'B 100',  silver: 'B 200',  gold: 'D 100', platinum: 'E 100' },
+        '3':   { bronze: 'C 100',  silver: 'C 200',  gold: 'E 100', platinum: 'F 100' },
+        '4':   { bronze: 'D 100',  silver: 'D 200',  gold: 'F 100', platinum: 'G 100' },
+        '5':   { bronze: 'E 100',  silver: 'E 200',  gold: 'G 100', platinum: 'H 100' },
+        '6':   { bronze: 'F 100',  silver: 'F 200',  gold: 'H 100', platinum: 'I 100' },
+        '7':   { bronze: 'G 100',  silver: 'G 200',  gold: 'I 100', platinum: 'J 100' },
+        '8':   { bronze: 'H 100',  silver: 'H 200',  gold: 'J 100', platinum: 'K 100' },
+        '9':   { bronze: 'I 100',  silver: 'I 200',  gold: 'K 100', platinum: 'L 100' },
+        '10':  { bronze: 'J 200',  silver: 'K 100',  gold: 'L 200', platinum: 'M 200' },
+        '11':  { bronze: 'L 200',  silver: 'M 100',  gold: 'N 200', platinum: 'O 200' },
+        '12':  { bronze: 'N 200',  silver: 'O 100',  gold: null,     platinum: null }
+      },
+      may: {
+        'PK3': { bronze: '5A 150', silver: '4A 50', gold: '3A 150', platinum: '2A 150' },
+        'PK2': { bronze: '4A 150', silver: '3A 50', gold: '2A 150', platinum: 'A 150' },
+        'PK1': { bronze: '3A 150', silver: '2A 50', gold: 'A 150', platinum: 'B 150' },
+        'K':   { bronze: '2A 150', silver: 'A 50',  gold: 'B 150', platinum: 'C 150' },
+        '1':   { bronze: 'A 150',  silver: 'B 50',  gold: 'C 150', platinum: 'D 150' },
+        '2':   { bronze: 'B 150',  silver: 'C 50',  gold: 'D 150', platinum: 'E 150' },
+        '3':   { bronze: 'C 150',  silver: 'D 50',  gold: 'E 150', platinum: 'F 150' },
+        '4':   { bronze: 'D 150',  silver: 'E 50',  gold: 'F 150', platinum: 'G 150' },
+        '5':   { bronze: 'E 150',  silver: 'F 50',  gold: 'G 150', platinum: 'H 150' },
+        '6':   { bronze: 'F 150',  silver: 'G 50',  gold: 'H 150', platinum: 'I 150' },
+        '7':   { bronze: 'G 150',  silver: 'H 50',  gold: 'I 150', platinum: 'J 150' },
+        '8':   { bronze: 'H 150',  silver: 'I 50',  gold: 'J 150', platinum: 'K 150' },
+        '9':   { bronze: 'I 150',  silver: 'J 50',  gold: 'K 150', platinum: 'L 150' },
+        '10':  { bronze: 'K 100',  silver: 'K 200', gold: 'M 100',  platinum: 'N 100' },
+        '11':  { bronze: 'M 100',  silver: 'M 200', gold: 'O 100',  platinum: null },
+        '12':  { bronze: 'O 100',  silver: 'O 200', gold: null,      platinum: null }
+      }
+    };
+
+    // Award targets - Reading
+    const READING_TARGETS = {
+      august: {
+        'PK3': { bronze: '5A 200', silver: '4A 100', gold: '3A 200', platinum: '2A 200' },
+        'PK2': { bronze: '4A 200', silver: '3A 100', gold: '2A 200', platinum: 'AII 200' },
+        'PK1': { bronze: '3A 200', silver: '2A 100', gold: 'AII 200', platinum: 'BII 200' },
+        'K':   { bronze: '2A 200', silver: 'AI 200', gold: 'BII 200', platinum: 'CII 200' },
+        '1':   { bronze: 'AII 200', silver: 'BI 200', gold: 'CII 200', platinum: 'DII 200' },
+        '2':   { bronze: 'BII 200', silver: 'CI 200', gold: 'DII 200', platinum: 'EII 200' },
+        '3':   { bronze: 'CII 200', silver: 'DI 200', gold: 'EII 200', platinum: 'FII 200' },
+        '4':   { bronze: 'DII 200', silver: 'EI 200', gold: 'FII 200', platinum: 'GII 200' },
+        '5':   { bronze: 'EII 200', silver: 'FI 200', gold: 'GII 200', platinum: 'HII 200' },
+        '6':   { bronze: 'FII 200', silver: 'GI 200', gold: 'HII 200', platinum: 'III 200' },
+        '7':   { bronze: 'GII 200', silver: 'HI 200', gold: 'III 200', platinum: 'J 200' },
+        '8':   { bronze: 'HII 200', silver: 'II 200', gold: 'J 200',   platinum: 'K 200' },
+        '9':   { bronze: 'III 200', silver: 'J 100', gold: 'K 200',    platinum: 'L 200' },
+        '10':  { bronze: 'J 200',  silver: 'K 100', gold: 'L 200',     platinum: null },
+        '11':  { bronze: 'K 200',  silver: 'L 100', gold: null,        platinum: null },
+        '12':  { bronze: 'L 200',  silver: null,    gold: null,        platinum: null }
+      },
+      november: {
+        'PK3': { bronze: '5A 50', silver: '5A 150', gold: '3A 50',  platinum: '2A 50' },
+        'PK2': { bronze: '4A 50', silver: '4A 150', gold: '2A 50',  platinum: 'AI 100' },
+        'PK1': { bronze: '3A 50', silver: '3A 150', gold: 'AI 100', platinum: 'BI 100' },
+        'K':   { bronze: '2A 50', silver: '2A 150', gold: 'BI 100', platinum: 'CI 100' },
+        '1':   { bronze: 'AI 100', silver: 'AII 100', gold: 'CI 100', platinum: 'DI 100' },
+        '2':   { bronze: 'BI 100', silver: 'BII 100', gold: 'DI 100', platinum: 'EI 100' },
+        '3':   { bronze: 'CI 100', silver: 'CII 100', gold: 'EI 100', platinum: 'FI 100' },
+        '4':   { bronze: 'DI 100', silver: 'DII 100', gold: 'FI 100', platinum: 'GI 100' },
+        '5':   { bronze: 'EI 100', silver: 'EII 100', gold: 'GI 100', platinum: 'HI 100' },
+        '6':   { bronze: 'FI 100', silver: 'FII 100', gold: 'HI 100', platinum: 'II 100' },
+        '7':   { bronze: 'GI 100', silver: 'GII 100', gold: 'II 100', platinum: 'J 50' },
+        '8':   { bronze: 'HI 100', silver: 'HII 100', gold: 'J 50',   platinum: 'K 50' },
+        '9':   { bronze: 'II 100', silver: 'III 100', gold: 'K 50',   platinum: 'L 50' },
+        '10':  { bronze: 'J 50',  silver: 'J 150',  gold: 'L 50',    platinum: null },
+        '11':  { bronze: 'K 50',  silver: 'K 150',  gold: null,      platinum: null },
+        '12':  { bronze: 'L 50',  silver: 'L 150',  gold: null,      platinum: null }
+      },
+      february: {
+        'PK3': { bronze: '5A 100', silver: '5A 200', gold: '3A 100',  platinum: '2A 100' },
+        'PK2': { bronze: '4A 100', silver: '4A 200', gold: '2A 100',  platinum: 'AI 200' },
+        'PK1': { bronze: '3A 100', silver: '3A 200', gold: 'AI 200',  platinum: 'BI 200' },
+        'K':   { bronze: '2A 100', silver: '2A 200', gold: 'BI 200',  platinum: 'CI 200' },
+        '1':   { bronze: 'AI 200', silver: 'AII 200', gold: 'CI 200', platinum: 'DI 200' },
+        '2':   { bronze: 'BI 200', silver: 'BII 200', gold: 'DI 200', platinum: 'EI 200' },
+        '3':   { bronze: 'CI 200', silver: 'CII 200', gold: 'EI 200', platinum: 'FI 200' },
+        '4':   { bronze: 'DI 200', silver: 'DII 200', gold: 'FI 200', platinum: 'GI 200' },
+        '5':   { bronze: 'EI 200', silver: 'EII 200', gold: 'GI 200', platinum: 'HI 200' },
+        '6':   { bronze: 'FI 200', silver: 'FII 200', gold: 'HI 200', platinum: 'II 200' },
+        '7':   { bronze: 'GI 200', silver: 'GII 200', gold: 'II 200', platinum: 'J 100' },
+        '8':   { bronze: 'HI 200', silver: 'HII 200', gold: 'J 100',  platinum: 'K 100' },
+        '9':   { bronze: 'II 200', silver: 'III 200', gold: 'K 100',  platinum: 'L 100' },
+        '10':  { bronze: 'J 100',  silver: 'J 200',  gold: 'L 100',   platinum: null },
+        '11':  { bronze: 'K 100',  silver: 'K 200',  gold: null,      platinum: null },
+        '12':  { bronze: 'L 100',  silver: 'L 200',  gold: null,      platinum: null }
+      },
+      may: {
+        'PK3': { bronze: '5A 150', silver: '4A 50', gold: '3A 150',   platinum: '2A 150' },
+        'PK2': { bronze: '4A 150', silver: '3A 50', gold: '2A 150',   platinum: 'AII 100' },
+        'PK1': { bronze: '3A 150', silver: '2A 50', gold: 'AII 100',  platinum: 'BII 100' },
+        'K':   { bronze: '2A 150', silver: 'AI 100', gold: 'BII 100', platinum: 'CII 100' },
+        '1':   { bronze: 'AII 100', silver: 'BI 100', gold: 'CII 100', platinum: 'DII 100' },
+        '2':   { bronze: 'BII 100', silver: 'CI 100', gold: 'DII 100', platinum: 'EII 100' },
+        '3':   { bronze: 'CII 100', silver: 'DI 100', gold: 'EII 100', platinum: 'FII 100' },
+        '4':   { bronze: 'DII 100', silver: 'EI 100', gold: 'FII 100', platinum: 'GII 100' },
+        '5':   { bronze: 'EII 100', silver: 'FI 100', gold: 'GII 100', platinum: 'HII 100' },
+        '6':   { bronze: 'FII 100', silver: 'GI 100', gold: 'HII 100', platinum: 'III 100' },
+        '7':   { bronze: 'GII 100', silver: 'HI 100', gold: 'III 100', platinum: 'J 150' },
+        '8':   { bronze: 'HII 100', silver: 'II 100', gold: 'J 150',   platinum: 'K 150' },
+        '9':   { bronze: 'III 100', silver: 'J 50',  gold: 'K 150',    platinum: 'L 150' },
+        '10':  { bronze: 'J 150',  silver: 'K 50',  gold: 'L 150',    platinum: null },
+        '11':  { bronze: 'K 150',  silver: 'L 50',  gold: null,       platinum: null },
+        '12':  { bronze: 'L 150',  silver: null,    gold: null,       platinum: null }
+      }
+    };
+
+    // Initialize the app when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeApp();
+    });
+
+    function initializeApp() {
+      updateLevelDropdown();
+      
+      const subjectSelect = document.getElementById('subject');
+      if (subjectSelect) {
+        subjectSelect.addEventListener('change', updateLevelDropdown);
+      }
+    }
+
+    function updateLevelDropdown() {
+      const subjectSelect = document.getElementById('subject');
+      const levelSelect = document.getElementById('currentLevel');
+      
+      if (!subjectSelect || !levelSelect) return;
+      
+      const subject = subjectSelect.value;
+      const levels = subject === 'Reading' ? READING_LEVELS : MATH_LEVELS;
+      
+      levelSelect.innerHTML = '';
+      
+      levels.forEach(level => {
+        const option = document.createElement('option');
+        option.value = level;
+        option.textContent = level;
+        levelSelect.appendChild(option);
+      });
+      
+      const defaultLevel = subject === 'Reading' ? 'AI' : 'A';
+      if (levels.includes(defaultLevel)) {
+        levelSelect.value = defaultLevel;
+      } else if (levels.length > 0) {
+        levelSelect.value = levels[0];
+      }
+    }
+
+    // Utility functions
+    function showMessage(text, type = 'info') {
+      const messageEl = document.getElementById('message');
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`;
+    }
+
+    function clearMessage() {
+      const messageEl = document.getElementById('message');
+      messageEl.textContent = '';
+      messageEl.className = 'message';
+    }
+
+    // Calculate average pages per study day from pattern
+    function getAvgPagesPerDay(pattern) {
+      const parts = pattern.split('-').map(s => Number(s.trim())).filter(n => !isNaN(n) && n > 0);
+      if (!parts.length) return 10;
+      return parts.reduce((a, b) => a + b, 0) / parts.length;
+    }
+
+    // Get current assessment period
+    function getCurrentPeriod() {
+      const now = new Date();
+      const month = now.getMonth() + 1; // 1-12
+      const day = now.getDate();
+      
+      // Late August rule: Aug 20+ uses November awards
+      if (month === 8 && day >= 20) return 'november';
+      if (month >= 9 && month <= 11) return 'november';
+      if (month === 12 || month <= 2) return 'february';
+      if (month >= 3 && month <= 5) return 'may';
+      return 'august';
+    }
+
+    // Get period label
+    function getPeriodLabel(period) {
+      const labels = {
+        november: 'End of November',
+        february: 'End of February', 
+        may: 'End of May',
+        august: 'End of August'
+      };
+      return labels[period] || period;
+    }
+
+    // Get awards grade (use previous grade for August summer period)
+    function getAwardsGrade(inputGrade, period) {
+      if (period === 'august') {
+        const now = new Date();
+        const month = now.getMonth() + 1;
+        if (month >= 6 && month <= 8) {
+          const grades = ['PK3','PK2','PK1','K','1','2','3','4','5','6','7','8','9','10','11','12'];
+          const idx = grades.indexOf(inputGrade);
+          if (idx > 0) return grades[idx - 1];
+        }
+      }
+      return inputGrade;
+    }
+
+    // Calculate study days for three months - FIXED VERSION
+    function calculateStudyDays(daysPerWeek) {
+      const validDaysPerWeek = Math.max(3, Math.min(7, Number(daysPerWeek) || 5));
+      const studyDayRatio = validDaysPerWeek / 7;
+      
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const today = now.getDate();
+      
+      // Calculate days remaining in current month (including today)
+      const lastDayOfCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const daysRemainingInCurrentMonth = lastDayOfCurrentMonth - today + 1;
+      
+      // Calculate days in next two full months
+      const month2Days = new Date(currentYear, currentMonth + 2, 0).getDate();
+      const month3Days = new Date(currentYear, currentMonth + 3, 0).getDate();
+      
+      return [
+        Math.round(daysRemainingInCurrentMonth * studyDayRatio),
+        Math.round(month2Days * studyDayRatio),
+        Math.round(month3Days * studyDayRatio)
+      ];
+    }
+
+    // Advance progress through levels with repeats - FIXED VERSION
+    function advanceProgress(subject, startLevel, startPage, pagesPerDay, repeats, studyDaysArray) {
+      const levels = subject === 'Reading' ? READING_LEVELS : MATH_LEVELS;
+      let currentLevelIndex = levels.indexOf(startLevel);
+      
+      if (currentLevelIndex < 0) currentLevelIndex = 0;
+      
+      let currentPage = Math.max(1, Math.min(PAGES_PER_LEVEL, Number(startPage)));
+      const results = [];
+      
+      // Apply repeats: if repeats = 2, student progresses at half speed
+      const effectivePagesPerDay = Number(pagesPerDay) / Number(repeats);
+      
+      studyDaysArray.forEach(studyDays => {
+        let pagesToComplete = Math.round(effectivePagesPerDay * Number(studyDays));
+        
+        while (pagesToComplete > 0 && currentLevelIndex < levels.length) {
+          const pagesRemainingInLevel = PAGES_PER_LEVEL - currentPage + 1;
+          
+          if (pagesToComplete >= pagesRemainingInLevel) {
+            pagesToComplete -= pagesRemainingInLevel;
+            currentLevelIndex = Math.min(currentLevelIndex + 1, levels.length - 1);
+            currentPage = 1;
+          } else {
+            currentPage += pagesToComplete;
+            pagesToComplete = 0;
+          }
+          
+          if (currentLevelIndex >= levels.length - 1 && currentPage >= PAGES_PER_LEVEL) {
+            currentPage = PAGES_PER_LEVEL;
+            break;
+          }
+        }
+        
+        let displayPage = Math.round(currentPage / 10) * 10;
+        if (displayPage < 10) displayPage = 10;
+        if (displayPage > PAGES_PER_LEVEL) displayPage = PAGES_PER_LEVEL;
+        
+        results.push({
+          level: levels[currentLevelIndex],
+          pageNumber: displayPage
+        });
+      });
+      
+      return results;
+    }
+
+    // Get month labels for 3 months
+    function getMonthLabels() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const now = new Date();
+      
+      return [0, 1, 2].map(k => {
+        const dt = new Date(now.getFullYear(), now.getMonth() + k, 1);
+        return monthNames[dt.getMonth()];
+      });
+    }
+
+    // Check achievement status
+    function checkAchievements(subject, currentLevel, currentPage, targets) {
+      if (!targets) return {};
+      
+      const levels = subject === 'Reading' ? READING_LEVELS : MATH_LEVELS;
+      const currentLevelIndex = Math.max(0, levels.indexOf(currentLevel));
+      const currentPageNum = Math.max(1, Math.min(PAGES_PER_LEVEL, Number(currentPage)));
+      
+      function compareTarget(targetStr) {
+        if (!targetStr) return { status: null, detail: null };
+        
+        const parts = targetStr.trim().split(/\s+/);
+        if (parts.length < 2) return { status: null, detail: null };
+        
+        const targetLevel = parts[0];
+        const targetPage = Number(parts[1]);
+        const targetLevelIndex = levels.indexOf(targetLevel);
+        
+        if (targetLevelIndex < 0) return { status: null, detail: null };
+        
+        if (currentLevelIndex > targetLevelIndex) {
+          return { status: 'Achieved', detail: `Met target (${targetLevel} ${targetPage})` };
+        }
+        
+        if (currentLevelIndex === targetLevelIndex && currentPageNum >= targetPage) {
+          return { status: 'Achieved', detail: `Met target (${targetLevel} ${targetPage})` };
+        }
+        
+        const currentDisplay = `${levels[currentLevelIndex]} ${Math.round(currentPageNum/10)*10}`;
+        return { 
+          status: 'Not yet', 
+          detail: `Need ${targetLevel} ${targetPage} (current: ${currentDisplay})` 
+        };
+      }
+      
+      const results = {};
+      ['bronze', 'silver', 'gold', 'platinum'].forEach(level => {
+        const result = compareTarget(targets[level]);
+        results[level] = {
+          status: result.status,
+          detail: result.detail
+        };
+      });
+      
+      return results;
+    }
+
+    // Main calculation function
+    function calculate() {
+      try {
+        clearMessage();
+        
+        // Get form values
+        const name = document.getElementById('name').value.trim();
+        const subject = document.getElementById('subject').value;
+        const grade = document.getElementById('grade').value;
+        const currentLevel = document.getElementById('currentLevel').value;
+        const currentPage = Number(document.getElementById('currentPage').value);
+        const daysPerWeek = Number(document.getElementById('daysPerWeek').value);
+        const pagesPattern = document.getElementById('pagesPerDay').value;
+        const repeats = Number(document.getElementById('repeats').value);
+        const periodOverride = document.getElementById('period').value;
+        
+        // Validate inputs
+        if (!currentLevel) {
+          showMessage('Please select a current level', 'error');
+          return;
+        }
+        
+        if (currentPage < 1 || currentPage > PAGES_PER_LEVEL) {
+          showMessage(`Current page must be between 1 and ${PAGES_PER_LEVEL}`, 'error');
+          return;
+        }
+        
+        if (repeats < 1 || repeats > 5) {
+          showMessage('Repeats must be between 1 and 5', 'error');
+          return;
+        }
+        
+        // Calculate progress
+        const avgPagesPerDay = getAvgPagesPerDay(pagesPattern);
+        const studyDays = calculateStudyDays(daysPerWeek);
+        const monthGoals = advanceProgress(subject, currentLevel, currentPage, avgPagesPerDay, repeats, studyDays);
+        const monthLabels = getMonthLabels();
+        
+        // Get award information
+        const period = periodOverride || getCurrentPeriod();
+        const awardsGrade = getAwardsGrade(grade, period);
+        const targets = subject === 'Reading' ? READING_TARGETS : MATH_TARGETS;
+        const gradeTargets = targets[period] && targets[period][awardsGrade] ? targets[period][awardsGrade] : {};
+        const achievements = checkAchievements(subject, currentLevel, currentPage, gradeTargets);
+        
+        // Update UI
+        updateResults({
+          name,
+          subject,
+          grade,
+          awardsGrade,
+          currentLevel,
+          currentPage,
+          daysPerWeek,
+          pagesPattern,
+          repeats,
+          avgPagesPerDay,
+          studyDays,
+          monthLabels,
+          monthGoals,
+          period,
+          periodLabel: getPeriodLabel(period),
+          gradeTargets,
+          achievements
+        });
+        
+        showMessage('Calculation completed successfully!', 'success');
+        
+      } catch (error) {
+        console.error('Calculation error:', error);
+        showMessage('An error occurred during calculation. Please check your inputs.', 'error');
+      }
+    }
+    
+    // Update results display
+    function updateResults(data) {
+      document.getElementById('resultsCard').style.display = 'block';
+      
+      const startDisplay = `${data.currentLevel} ${Math.round(data.currentPage/10)*10}`;
+      document.getElementById('snapshot').innerHTML = `
+        <strong>${data.name || 'Student'}</strong> • <strong>${data.subject}</strong> • Grade <strong>${data.grade}</strong><br>
+        Starting: <strong>${startDisplay}</strong> • Pattern: <strong>${data.pagesPattern}</strong> pages/day • <strong>${data.daysPerWeek}</strong> days/week
+      `;
+      
+      const tbody = document.getElementById('progressTableBody');
+      tbody.innerHTML = '';
+      data.monthLabels.forEach((month, i) => {
+        const goal = data.monthGoals[i];
+        const row = tbody.insertRow();
+        row.innerHTML = `
+          <td><strong>${month}</strong></td>
+          <td>${goal.level} ${goal.pageNumber}</td>
+        `;
+      });
+      
+      document.getElementById('periodInfo').innerHTML = `
+        Assessment period: <strong>${data.periodLabel}</strong><br>
+        ${data.grade !== data.awardsGrade ? 
+          `Using grade <strong>${data.awardsGrade}</strong> for awards (entered: ${data.grade})` : 
+          `Using grade <strong>${data.grade}</strong> for awards`
+        }
+      `;
+      
+      const awardsGrid = document.getElementById('awardsGrid');
+      awardsGrid.innerHTML = '';
+      
+      const awardTypes = [
+        { key: 'bronze', icon: '🥉', class: 'bronze', label: 'BRONZE' },
+        { key: 'silver', icon: '🥈', class: 'silver', label: 'SILVER' },
+        { key: 'gold', icon: '🥇', class: 'gold', label: 'GOLD' },
+        { key: 'platinum', icon: '🏆', class: 'platinum', label: 'PLATINUM' }
+      ];
+      
+      awardTypes.forEach(award => {
+        const target = data.gradeTargets[award.key];
+        if (!target) return;
+        
+        const achievement = data.achievements[award.key];
+        const isAchieved = achievement && achievement.status === 'Achieved';
+        
+        const awardCard = document.createElement('div');
+        awardCard.className = 'award-card';
+        awardCard.innerHTML = `
+          <div class="award-info">
+            <div class="award-badge ${award.class}">${award.icon} ${award.label}</div>
+            <div class="award-target">${target}</div>
+            <div class="award-detail">${achievement ? achievement.detail : ''}</div>
+          </div>
+          <div class="status-badge ${isAchieved ? 'achieved' : 'not-yet'}">
+            ${isAchieved ? 'Achieved ✓' : 'Not Yet'}
+          </div>
+        `;
+        awardsGrid.appendChild(awardCard);
+      });
+      
+      document.getElementById('resultsCard').scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+      });
+    }
+    
+    // Reset form
+    function resetForm() {
+      document.querySelectorAll('input, select').forEach(input => {
+        if (input.type === 'number') {
+          input.value = input.id === 'currentPage' ? '1' : (input.id === 'repeats' ? '1' : '');
+        } else if (input.tagName === 'SELECT') {
+          input.selectedIndex = 0;
+        } else {
+          input.value = '';
+        }
+      });
+      
+      document.getElementById('daysPerWeek').value = '5';
+      document.getElementById('pagesPerDay').value = '10';
+      document.getElementById('repeats').value = '1';
+      document.getElementById('currentPage').value = '1';
+      
+      updateLevelDropdown();
+      
+      document.getElementById('resultsCard').style.display = 'none';
+      clearMessage();
+    }
+    
+    // Print index card
+    function printIndexCard() {
+      const resultsCard = document.getElementById('resultsCard');
+      if (resultsCard.style.display === 'none') {
+        showMessage('Please calculate progress first', 'error');
+        return;
+      }
+      
+      try {
+        // Get current data
+        const name = document.getElementById('name').value.trim() || 'Student';
+        const subject = document.getElementById('subject').value;
+        const grade = document.getElementById('grade').value;
+        const currentLevel = document.getElementById('currentLevel').value;
+        const currentPage = document.getElementById('currentPage').value;
+        const daysPerWeek = document.getElementById('daysPerWeek').value;
+        const pagesPattern = document.getElementById('pagesPerDay').value;
+        const period = document.getElementById('period').value || getCurrentPeriod();
+        
+        // Populate print card
+        document.getElementById('printName').textContent = `${name} - ${subject}`;
+        
+        document.getElementById('printBasicInfo').innerHTML = `
+          <strong>Grade:</strong> ${grade} • 
+          <strong>Starting:</strong> ${currentLevel} ${currentPage} • 
+          <strong>Pattern:</strong> ${pagesPattern} pages/day<br>
+          <strong>Schedule:</strong> ${daysPerWeek} days/week
+        `;
+        
+        // Copy goals table
+        const goalsBody = document.getElementById('printGoalsBody');
+        goalsBody.innerHTML = '';
+        document.querySelectorAll('#progressTableBody tr').forEach(row => {
+          const cells = row.cells;
+          const newRow = goalsBody.insertRow();
+          newRow.innerHTML = `
+            <td>${cells[0].textContent.trim()}</td>
+            <td>${cells[1].textContent.trim()}</td>
+            <td></td>
+          `;
+        });
+        
+        // Set period
+        document.getElementById('printPeriod').textContent = getPeriodLabel(period);
+        
+        // Copy awards
+        const printAwards = document.getElementById('printAwards');
+        printAwards.innerHTML = '';
+        document.querySelectorAll('.award-card').forEach(card => {
+          const badge = card.querySelector('.award-badge').textContent.trim();
+          const target = card.querySelector('.award-target').textContent.trim();
+          const status = card.querySelector('.status-badge').textContent.trim();
+          
+          const awardDiv = document.createElement('div');
+          awardDiv.className = 'award-item';
+          awardDiv.innerHTML = `<strong>${badge}:</strong> ${target}<br>${status}`;
+          printAwards.appendChild(awardDiv);
+        });
+        
+        // Trigger print dialog
+        window.print();
+        
+      } catch (error) {
+        console.error('Print error:', error);
+        showMessage('Failed to prepare print card', 'error');
+      }
+    }
+  </script>
+  
+  </div><!-- End of app-content -->
+  
+  <!--
+  ═══════════════════════════════════════════════════════════
+  COPYRIGHT NOTICE
+  ═══════════════════════════════════════════════════════════
+  This application and all its contents are protected by copyright.
+  Unauthorized copying, distribution, reverse engineering, or 
+  modification is strictly prohibited and subject to legal action.
+  
+  All calculation algorithms, business logic, and design elements
+  are proprietary and confidential.
+  
+  © 2024. All Rights Reserved.
+  ═══════════════════════════════════════════════════════════
+  -->
+</body>
+</html>
